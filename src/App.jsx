@@ -157,7 +157,7 @@ export default function App() {
   const categorySpending = useMemo(() => {
     const totals = {};
 
-    expenses.forEach((e) => {
+    filteredExpenses.forEach((e) => {
       const category = e.category || "Other";
 
       totals[category] =
