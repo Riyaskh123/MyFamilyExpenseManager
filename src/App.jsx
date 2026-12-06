@@ -37,6 +37,7 @@ export default function App() {
   const [openView, setOpenView] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
   const [memberExpenses, setMemberExpenses] = useState([]);
+  const [selectedDay, setSelectedDay] = useState(new Date().toISOString().split("T")[0]);
 
   // Admin States
   const [isAdmin, setIsAdmin] = useState(false);
@@ -167,6 +168,8 @@ export default function App() {
     return totals;
   }, [expenses]);
 
+  const dayExpense = expenses.filter((e) => new Date(e.date).toDateString() === new Date(selectedDay).toDateString()).reduce((acc, e) => acc + Number(e.amount), 0);
+
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-black text-zinc-950 dark:text-zinc-50">
       <div className="max-w-6xl mx-auto p-4 md:p-8">
@@ -206,6 +209,8 @@ export default function App() {
               {isAdmin ? (showAdminPanel ? "Hide" : "Show") : "🔒"}
             </button>
           </div>
+
+
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Month Filter Dropdown */}
@@ -316,8 +321,16 @@ export default function App() {
         {/* Main Content Grid */}
         <main className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
 
+
           {/* Left: Monthly Expenses List */}
           <section className="lg:col-span-2 space-y-4">
+            <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 shadow-sm">
+               <div className="flex items-center justify-between border-zinc-100 dark:border-zinc-900">
+              <h2 className="font-semibold text-lg text-zinc-900 dark:text-zinc-100 leading-none">
+                <span className="font-semibold text-sm text-red-600 dark:text-red-500">{selectedDay == new Date().toISOString().split("T")[0]  ? "Today's " : selectedDay}</span><br/> Total Expense <br/><span className="font-bold text-[28px] text-emerald-600 dark:text-emerald-500">{dayExpense}</span></h2>
+              <input type="date" value={selectedDay} onChange={(e) => setSelectedDay(e.target.value)} className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-2 shadow-sm [color-scheme:dark]" />
+              </div>
+            </div>
             <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 shadow-sm">
               <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-900 pb-3">
                 <h2 className="font-semibold text-lg text-zinc-900 dark:text-zinc-100">
@@ -452,7 +465,7 @@ export default function App() {
                 <div
                   key={category}
                   className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-4"
-                  onClick={() => openViewModal(category,"Category")}
+                  onClick={() => openViewModal(category, "Category")}
                 >
                   <p className="text-sm text-zinc-500">{category}</p>
 
@@ -484,7 +497,7 @@ export default function App() {
 
       <Modal
         open={openView}
-        title={`${selectedMember?.name ? selectedMember?.name : selectedMember }'s Spending - ${new Date(selectedMonth + "-02").toLocaleString("default", { month: "long" })}`}
+        title={`${selectedMember?.name ? selectedMember?.name : selectedMember}'s Spending - ${new Date(selectedMonth + "-02").toLocaleString("default", { month: "long" })}`}
         onClose={() => setOpenView(false)}
       >
         <ExpenseList expenses={memberExpenses} />
